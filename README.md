@@ -1,23 +1,3 @@
-<p align="center">
-  <img src="./assets/conceptual_workflow.png" width="100%" alt="Restaurant AI System Banner">
-</p>
-
-<h1 align="center">🍽️ Comprehensive AI Restaurant System</h1>
-
-<p align="center">
-  <strong>An all-in-one AI ecosystem for modern restaurant management</strong><br>
-  Managed Orders | Vector Knowledge Base | Automated Reports | 100% FREE
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Production--Ready-brightgreen?style=for-the-badge" alt="Status">
-  <img src="https://img.shields.io/badge/Platform-Telegram-blue?style=for-the-badge" alt="Platform">
-  <img src="https://img.shields.io/badge/Database-Supabase-orange?style=for-the-badge" alt="Database">
-  <img src="https://img.shields.io/badge/AI-OpenRouter-purple?style=for-the-badge" alt="AI">
-</p>
-
----
-
 ## 🌟 Executive Summary
 
 This system isn't just a chatbot; it's a complete **Digital Infrastructure** for restaurants. From the moment a customer opens Telegram to the second their food is delivered, every step is optimized, tracked, and stored in a high-performance cloud database.
