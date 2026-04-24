@@ -1,0 +1,1405 @@
+{
+  "name": "🍽️ Complete Restaurant Management System",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        416
+      ],
+      "id": "435df42d-0802-4b90-99a8-f9ba7133fb20",
+      "name": "📱 Telegram Trigger",
+      "webhookId": "restaurant-bot-webhook",
+      "credentials": {
+        "telegramApi": {
+          "id": "kWq2Vtx1HeBgfB4O",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nconst messageText = input.message?.text || input.callback_query?.data || '';\nconst chatId = input.message?.chat?.id || input.callback_query?.message?.chat?.id;\nconst userId = input.message?.from?.id || input.callback_query?.from?.id;\nconst userName = input.message?.from?.first_name || input.callback_query?.from?.first_name || 'عزيزي العميل';\nconst userLang = input.message?.from?.language_code || 'ar';\n\nif (input.callback_query) {\n  return {\n    json: {\n      routeTo: 'button_handler',\n      action: input.callback_query.data,\n      chatId,\n      userId,\n      userName,\n      userLang,\n      messageId: input.callback_query.message.message_id,\n      messageText: input.callback_query.data,\n      originalInput: input\n    }\n  };\n}\n\nif (messageText.startsWith('/')) {\n  const command = messageText.split(' ')[0].toLowerCase();\n  const routes = {\n    '/start': 'welcome',\n    '/menu': 'menu_display',\n    '/order': 'ai_agent',\n    '/myorders': 'order_status',\n    '/track': 'ai_agent',\n    '/cancel': 'ai_agent',\n    '/help': 'ai_agent',\n    '/settings': 'ai_agent',\n    '/locations': 'ai_agent',\n    '/offers': 'ai_agent',\n    '/feedback': 'ai_agent',\n    '/loyalty': 'ai_agent',\n    '/admin': 'admin_panel'\n  };\n  \n  return {\n    json: {\n      routeTo: routes[command] || 'ai_agent',\n      messageText,\n      chatId,\n      userId,\n      userName,\n      userLang,\n      originalInput: input\n    }\n  };\n}\n\nreturn {\n  json: {\n    routeTo: 'ai_agent',\n    messageText,\n    chatId,\n    userId,\n    userName,\n    userLang,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        416
+      ],
+      "id": "604aafb1-12ec-4565-919a-d9aa351bc85a",
+      "name": "🎯 Message Router"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "welcome",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3f5abe7f-2874-455e-bb04-bb51604da77c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Welcome"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "menu_display",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c1f95dfd-1585-46ed-b233-3f63fae2c9b6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "order_status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "fe0506e4-07a1-4cd7-953a-63bd36d3f601"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "OrderStatus"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "button_handler",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "65a26b52-8371-4828-9cbc-5ece86a62e38"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ButtonHandler"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "admin_panel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7b8f4a9b-ef90-4d64-a0c7-faf266e2f0eb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Admin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.routeTo }}",
+                    "rightValue": "ai_agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c46cf15a-7d0b-4558-82ff-a160e250c62a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AIAgent"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -272,
+        352
+      ],
+      "id": "2062f7e6-a049-45ac-9d80-228b02bb91fc",
+      "name": "⚡ Router Switch"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const userName = $input.item.json.userName;\nconst userLang = $input.item.json.userLang || 'ar';\n\nconst messages = {\n  ar: {\n    welcome: `🍽️ أهلاً بك ${userName} في مطعمنا!\n\n🌟 ما تحب تسوي اليوم؟\n\n📋 /menu - شوف قائمة الطعام\n🛒 /order - اطلب وجبتك المفضلة\n📦 /myorders - طلباتك الحالية\n🎁 /offers - عروض خاصة\n💎 /loyalty - نقاط الولاء\n📍 /locations - فروعنا\n⭐ /feedback - قيم تجربتك\n❓ /help - مساعدة\n\nأو اكتب أي سؤال وأنا هنا! 😊`,\n    buttons: [\n      [{text: '📋 القائمة', callback_data: 'menu_main'}],\n      [{text: '🛒 طلب جديد', callback_data: 'order_start'}, {text: '📦 طلباتي', callback_data: 'my_orders'}],\n      [{text: '🎁 العروض', callback_data: 'show_offers'}, {text: '💎 نقاط الولاء', callback_data: 'loyalty_check'}],\n      [{text: '📍 الفروع', callback_data: 'branches_list'}, {text: '⭐ التقييم', callback_data: 'feedback_start'}]\n    ]\n  }\n};\n\nconst lang = userLang.startsWith('ar') ? 'ar' : 'ar';\n\nreturn {\n  json: {\n    chatId: $input.item.json.chatId,\n    text: messages[lang].welcome,\n    parseMode: 'Markdown',\n    replyMarkup: JSON.stringify({\n      inline_keyboard: messages[lang].buttons\n    })\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "49b73ab3-65ab-44a0-b96b-2c7156d853b0",
+      "name": "👋 Welcome"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst menuData = {};\n\nfor (const item of items) {\n  const category = item.json.category || 'أخرى';\n  if (!menuData[category]) menuData[category] = [];\n  menuData[category].push(item.json);\n}\n\nlet message = '📋 *قائمة الطعام* 🍽️\\n\\n';\nconst buttons = [];\n\nconst categoryEmojis = {\n  'مقبلات': '🥗', 'وجبات رئيسية': '🍖', 'بيتزا': '🍕',\n  'برجر': '🍔', 'مشروبات': '🥤', 'حلويات': '🍰', 'أخرى': '🍽️'\n};\n\nfor (const [category, categoryItems] of Object.entries(menuData)) {\n  const emoji = categoryEmojis[category] || '🍽️';\n  message += `\\n${emoji} *${category}*\\n━━━━━━━━━━━━━━━\\n`;\n  \n  for (const item of categoryItems) {\n    message += `\\n*${item.name_ar || item.name}*\\n`;\n    if (item.description_ar) message += `${item.description_ar}\\n`;\n    message += `💰 ${item.price} جنيه\\n`;\n    buttons.push([{\n      text: `➕ ${item.name_ar || item.name} - ${item.price} ج`,\n      callback_data: `add_${item.id}`\n    }]);\n  }\n  message += '\\n';\n}\n\nmessage += '\\n🛒 اضغط على أي صنف للإضافة إلى السلة!';\nbuttons.push([{text: '🛒 عرض السلة', callback_data: 'view_cart'}, {text: '✅ إتمام الطلب', callback_data: 'checkout'}]);\nbuttons.push([{text: '🔙 الرئيسية', callback_data: 'back_home'}]);\n\nreturn {\n  json: {\n    chatId: $('🎯 Message Router').item.json.chatId,\n    text: message,\n    parseMode: 'Markdown',\n    replyMarkup: JSON.stringify({inline_keyboard: buttons})\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        80
+      ],
+      "id": "bcdaca1d-655b-4a63-b9d0-3625ba37e2b4",
+      "name": "🎨 Build Menu"
+    },
+    {
+      "parameters": {
+        "jsCode": "const orders = $input.all();\n\nif (orders.length === 0) {\n  return {\n    json: {\n      chatId: $('🎯 Message Router').item.json.chatId,\n      text: '📦 لا توجد طلبات حالياً\\n\\nاضغط /menu لتصفح القائمة',\n      parseMode: 'Markdown'\n    }\n  };\n}\n\nlet message = '📦 *طلباتك*\\n\\n';\nconst statusEmoji = {\n  pending: '⏳', confirmed: '✅', preparing: '👨‍🍳',\n  ready: '✅', delivering: '🚗', delivered: '🎉', cancelled: '❌'\n};\n\norders.forEach((order, i) => {\n  message += `${i+1}. *${order.json.order_number}*\\n`;\n  message += `   ${statusEmoji[order.json.status] || '⏳'} ${order.json.status}\\n`;\n  message += `   💰 ${order.json.final_amount || order.json.total_amount} ج\\n`;\n  message += `   📅 ${new Date(order.json.created_at).toLocaleDateString('ar-EG')}\\n\\n`;\n});\n\nreturn {\n  json: {\n    chatId: $('🎯 Message Router').item.json.chatId,\n    text: message,\n    parseMode: 'Markdown'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        272
+      ],
+      "id": "79ccf265-9179-4f01-a77e-846dc4d2bd06",
+      "name": "📋 Format Orders"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const action = $input.item.json.action;\nconst [actionType, actionValue] = action.split('_');\n\nif (actionType === 'menu' || actionType === 'back') {\n  return {\n    json: {\n      routeTo: 'menu_display',\n      chatId: $input.item.json.chatId,\n      userId: $input.item.json.userId,\n      userName: $input.item.json.userName,\n      userLang: $input.item.json.userLang\n    }\n  };\n}\n\nif (actionType === 'my' || actionType === 'view') {\n  return {\n    json: {\n      routeTo: 'order_status',\n      chatId: $input.item.json.chatId,\n      userId: $input.item.json.userId,\n      userName: $input.item.json.userName,\n      userLang: $input.item.json.userLang\n    }\n  };\n}\n\nreturn {\n  json: {\n    routeTo: 'ai_agent',\n    messageText: action,\n    chatId: $input.item.json.chatId,\n    userId: $input.item.json.userId,\n    userName: $input.item.json.userName,\n    userLang: $input.item.json.userLang\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        416
+      ],
+      "id": "230b8260-2cb6-4120-b985-e7e23f9c3716",
+      "name": "🔍 Button Parser"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const adminId = parseInt(process.env.ADMIN_TELEGRAM_ID || '0');\nconst userId = $input.item.json.userId;\n\nif (userId !== adminId) {\n  return {\n    json: {\n      chatId: $input.item.json.chatId,\n      text: '❌ غير مصرح لك بالوصول لهذه الميزة',\n      parseMode: 'Markdown'\n    }\n  };\n}\n\nreturn {\n  json: {\n    chatId: $input.item.json.chatId,\n    text: `🎛️ *لوحة التحكم*\\n\\nاختر خدمة:`,\n    parseMode: 'Markdown',\n    replyMarkup: JSON.stringify({\n      inline_keyboard: [\n        [{text: '📋 الطلبات النشطة', callback_data: 'admin_active_orders'}],\n        [{text: '📊 إحصائيات اليوم', callback_data: 'admin_stats'}],\n        [{text: '🍽️ إدارة القائمة', callback_data: 'admin_menu'}],\n        [{text: '👥 العملاء', callback_data: 'admin_customers'}]\n      ]\n    })\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        560
+      ],
+      "id": "15f6f4b6-8fd6-4744-9d9c-41ed27aea2a8",
+      "name": "👨‍💼 Admin Panel"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "system-prompt",
+              "name": "systemPrompt",
+              "value": "=### دورك\nأنت مساعد ذكي لمطعم محترف. تساعد العملاء في:\n- الإجابة عن أسئلة القائمة والمطعم\n- استقبال وإدارة الطلبات\n- تتبع الطلبات وإلغائها\n- معلومات التوصيل والفروع\n- نقاط الولاء والعروض\n\n### الأدوات المتاحة\n- **restaurant_knowledge_base**: ابحث هنا عن معلومات المطعم والقائمة والأسعار\n- **orders_sheet_read_tool**: لقراءة وتتبع الطلبات من Google Sheets\n- **orders_sheet_write_tool**: لإضافة طلب جديد\n- **order_sheet_cancel_tool**: لإلغاء طلب\n- **code_tool**: لتوليد Order ID فريد (4 أرقام)\n\n### تعليمات مهمة\n1. **للطلبات الجديدة**:\n   - اجمع كل البيانات: الاسم، الهاتف، العنوان، الطلب\n   - استخدم code_tool أولاً لتوليد Order ID\n   - ثم استخدم orders_sheet_write_tool للحفظ\n   - أرسل Order ID للعميل بعد الحفظ\n\n2. **للتتبع/الإلغاء**:\n   - خذ Order ID من المحادثة أو اسأل العميل\n   - استخدم orders_sheet_read_tool للبحث\n   - للإلغاء: استخدم order_sheet_cancel_tool\n\n3. **للأسئلة**:\n   - استخدم restaurant_knowledge_base للبحث\n   - كن ودوداً ومفيداً\n\n4. **قبل أي عملية**:\n   - تأكد من البيانات\n   - اطلب تأكيد العميل\n\nتحدث بالعربية، كن مهذباً ومحترفاً 🍽️",
+              "type": "string"
+            },
+            {
+              "id": "user-message",
+              "name": "userMessage",
+              "value": "={{ $('🎯 Message Router').item.json.messageText }}",
+              "type": "string"
+            },
+            {
+              "id": "chat-id",
+              "name": "chatId",
+              "value": "={{ $('🎯 Message Router').item.json.chatId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -48,
+        912
+      ],
+      "id": "311eb836-4d5a-4e5b-b0e0-77bf1ec14480",
+      "name": "📝 Set System Prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userMessage }}",
+        "options": {
+          "systemMessage": "={{ $json.systemPrompt }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        432,
+        912
+      ],
+      "id": "c641d06d-e488-4d38-9656-07b5d415d34c",
+      "name": "🤖 AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        176,
+        1136
+      ],
+      "id": "713bf214-cfe2-4e6e-8a35-42ed838239f5",
+      "name": "🧠 OpenRouter LLM",
+      "credentials": {
+        "openRouterApi": {
+          "id": "2eM6pQsbC0sdIU84",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chatId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        1136
+      ],
+      "id": "80cbc5e3-cd89-4f37-bf69-63382193d6d6",
+      "name": "🧠 Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw",
+          "mode": "list",
+          "cachedResultName": "Orders With Mohamed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        432,
+        1136
+      ],
+      "id": "6732be10-fe54-4ce0-8784-30c24d1cbfb7",
+      "name": "📖 orders_sheet_read_tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nYD4qayKxRPFN7g2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw",
+          "mode": "list",
+          "cachedResultName": "Orders With Mohamed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Time', ``, 'string') }}",
+            "Iteam": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Iteam', ``, 'string') }}",
+            "Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Price', ``, 'string') }}",
+            "Order ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_ID', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Phone Number ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number_', ``, 'string') }}",
+            "Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Iteam",
+              "displayName": "Iteam",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        720,
+        1136
+      ],
+      "id": "b14e7794-31f9-4431-8265-01632f96d2a7",
+      "name": "✍️ orders_sheet_write_tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nYD4qayKxRPFN7g2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw",
+          "mode": "list",
+          "cachedResultName": "Orders With Mohamed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ei9tBgdlNTHiMwxyNcsutZPoWtvK59GlcwBlAAqAIAw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_ID__using_to_match_', ``, 'string') }}",
+            "Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Time', ``, 'string') }}",
+            "Iteam": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Iteam', ``, 'string') }}",
+            "Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Price', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Phone Number ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number_', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Order ID"
+          ],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Iteam",
+              "displayName": "Iteam",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number ",
+              "displayName": "Phone Number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        560,
+        1136
+      ],
+      "id": "05db8472-f3f0-4868-b939-60e0f18cc4e5",
+      "name": "❌ order_sheet_cancel_tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nYD4qayKxRPFN7g2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const orderId = (Math.floor(1000 + Math.random() * 9000)).toString();\nreturn orderId;"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        1152
+      ],
+      "id": "05ed79c5-3020-49f8-9ea5-311b27bd305d",
+      "name": "🔢 code_tool",
+      "description": "Generate unique 4-digit order ID"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const data = $input.item.json;\n\nconst agentOutput = data.output || data.text || data.response || \"عذراً، حدث خطأ. حاول مرة أخرى.\";\n\nconst chatId = $(\"📝 Set System Prompt\").item.json.chatId;\n\nreturn {\n  json: {\n    chatId: chatId,\n    text: agentOutput,\n    parseMode: \"Markdown\"\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        912
+      ],
+      "id": "6d740887-0426-46ce-8420-383317c1dca1",
+      "name": "📤 Format Agent Output"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "={{ $json.replyMarkup || \"\" }}",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "={{ $json.parseMode || 'Markdown' }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1408,
+        272
+      ],
+      "id": "a6b346e6-6e72-49a3-805e-2bb28360b3e8",
+      "name": "📨 Send Message",
+      "webhookId": "757b47d0-2c9e-4fba-8b4d-ab0cefe00260",
+      "credentials": {
+        "telegramApi": {
+          "id": "kWq2Vtx1HeBgfB4O",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "🎯 MAIN CUSTOMER FLOW",
+        "height": 852,
+        "width": 1512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -784,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "0f2d43dc-0a64-4aa8-ae4d-2dadb8bdb657",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "🤖 AI AGENT WITH TOOLS",
+        "height": 1100,
+        "width": 1600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "ece831ee-b905-4959-ba17-d769c0a5e2cb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Ipn7ORLGSeEiZP60EupU9HN4gTM1d_8S",
+          "mode": "list",
+          "cachedResultName": "Restaurant Data",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Ipn7ORLGSeEiZP60EupU9HN4gTM1d_8S"
+        },
+        "event": "={{ \"fileCreated\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        1760
+      ],
+      "id": "b490f957-a4ad-45df-9446-c9c30f7bbfbe",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mcYwANazHxhFL6aH",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ba010ea-4e75-4b44-bca7-4e2440d815a8",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -496,
+        1760
+      ],
+      "id": "0c479031-e2da-4e81-b888-b330b8e44557",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -272,
+        1760
+      ],
+      "id": "40b65382-da3d-4dbc-9511-7de07a377800",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mcYwANazHxhFL6aH",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1760
+      ],
+      "id": "dc6650a7-77ca-4db5-bbbd-573c97b1410c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        1760
+      ],
+      "id": "55383cf0-e20c-4baf-800a-57859eacdaf8",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "KtGSVSyYMPvjzxpY",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $('Edit Fields').item.json.file_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        1984
+      ],
+      "id": "2d91b12c-dccc-49a7-81ee-1266bdbd7b9a",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        384,
+        2192
+      ],
+      "id": "10e22942-b758-4dd3-b560-221827bdfd82",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "Restaurant RAG system",
+        "height": 624,
+        "width": 1344
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        1712
+      ],
+      "typeVersion": 1,
+      "id": "4d746f8e-f354-4eee-8301-ee1dca604e01",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        176,
+        1984
+      ],
+      "id": "366f45a4-b3ce-4922-bd0f-a32dd907ed2b",
+      "name": "Embeddings HuggingFace Inference",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "ablPhrHP5o2WoGmb",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1344
+      ],
+      "id": "df5b7c53-87c9-44e4-b0ed-c64b0c0df4c3",
+      "name": "Embeddings HuggingFace Inference2",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "ablPhrHP5o2WoGmb",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        976,
+        1136
+      ],
+      "id": "21bbe5f0-b6d1-4641-a0e5-2b61a215b7de",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "KtGSVSyYMPvjzxpY",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "documents",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        576,
+        80
+      ],
+      "id": "d62f1316-9296-4791-be7b-4fe05396ce69",
+      "name": "📋 Fetch Menu",
+      "credentials": {
+        "supabaseApi": {
+          "id": "KtGSVSyYMPvjzxpY",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "order_items",
+        "limit": 5,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "={{ $('📱 Telegram Trigger').item.json.message.from.id }}",
+              "condition": "eq",
+              "keyValue": "={{ $(\"🎯 Message Router\").item.json.userId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        576,
+        272
+      ],
+      "id": "9f0daefc-2341-44b2-9182-b81bf4e640dd",
+      "name": "📦 Fetch Orders",
+      "credentials": {
+        "supabaseApi": {
+          "id": "KtGSVSyYMPvjzxpY",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "📱 Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "🎯 Message Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎯 Message Router": {
+      "main": [
+        [
+          {
+            "node": "⚡ Router Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚡ Router Switch": {
+      "main": [
+        [
+          {
+            "node": "👋 Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📋 Fetch Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📦 Fetch Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔍 Button Parser",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "👨‍💼 Admin Panel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📝 Set System Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "👋 Welcome": {
+      "main": [
+        [
+          {
+            "node": "📨 Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎨 Build Menu": {
+      "main": [
+        [
+          {
+            "node": "📨 Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Format Orders": {
+      "main": [
+        [
+          {
+            "node": "📨 Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Button Parser": {
+      "main": [
+        [
+          {
+            "node": "⚡ Router Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "👨‍💼 Admin Panel": {
+      "main": [
+        [
+          {
+            "node": "📨 Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Set System Prompt": {
+      "main": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 AI Agent": {
+      "main": [
+        [
+          {
+            "node": "📤 Format Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📤 Format Agent Output": {
+      "main": [
+        [
+          {
+            "node": "📨 Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧠 OpenRouter LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 orders_sheet_read_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✍️ orders_sheet_write_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❌ order_sheet_cancel_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔢 code_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings HuggingFace Inference": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings HuggingFace Inference2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "🤖 AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Fetch Menu": {
+      "main": [
+        [
+          {
+            "node": "🎨 Build Menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📦 Fetch Orders": {
+      "main": [
+        [
+          {
+            "node": "📋 Format Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fee646f2-1f5e-4ad4-9293-484d713040ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1aacea284871a27a49bab1bedc45513962fa223196ec7d4c1511ae1aa78fb46f"
+  },
+  "id": "xTe69CfSFcApmrnC",
+  "tags": []
+}
