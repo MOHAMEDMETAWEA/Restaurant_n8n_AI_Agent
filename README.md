@@ -1,15 +1,15 @@
 # 🍽️ Complete Restaurant Management AI Agent
 
-A state-of-the-art, AI-powered restaurant management system built with **n8n**, **Supabase**, and **LangChain**. This system provides a seamless experience for both customers and restaurant administrators through a sophisticated Telegram interface.
+An AI-powered restaurant management system built with **n8n**, **Supabase**, and **LangChain**. This system provides a seamless experience for both customers and restaurant administrators through a sophisticated Telegram interface.
 
 ![Project Preview](assets/Screenshot%202026-04-24%20065955.png)
 
 ## 🌟 Executive Summary
 
-This system isn't just a chatbot; it's a complete **Digital Infrastructure** for modern restaurants. From the moment a customer opens Telegram to the second their food is delivered, every step is optimized, tracked, and stored in a high-performance cloud database.
+This system goes beyond a chatbot: it covers ordering, order tracking and admin reporting for a restaurant. Status: working prototype; no live restaurant deployment is documented. From the moment a customer opens Telegram to the second their food is delivered, every step is optimized, tracked, and stored in a high-performance cloud database.
 
 > [!IMPORTANT]
-> **Built for Profit**: Eliminate high commission fees from 3rd party delivery apps. Own your customer data and manage your business autonomously with a professional, automated solution.
+> **Goal**: Eliminate high commission fees from 3rd party delivery apps. Own your customer data and manage your business autonomously with a professional, automated solution.
 
 ---
 
